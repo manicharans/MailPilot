@@ -1,0 +1,21 @@
+# Python
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Frontend
+node_modules/
+dist/
+
+# Secrets
+.env
+credentials.json
+token.json
+
+# Databases, including backups (they contain your emails)
+*.db
+
+# IDE and system files
+.vscode/
+.DS_Store
