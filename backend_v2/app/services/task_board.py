@@ -25,6 +25,7 @@ def build_task_board(db):
         db.query(Task, Email)
         .join(Email, Task.source_email_id == Email.id)
         .filter(Task.status != "cancelled")
+        .filter(Email.trashed.isnot(True), Email.deleted.isnot(True))
         .order_by(Task.id.desc())
         .all()
     )

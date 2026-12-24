@@ -1,3 +1,5 @@
+import os
+import secrets
 from contextlib import asynccontextmanager
 
 from apscheduler.schedulers.background import BackgroundScheduler
@@ -6,7 +8,8 @@ from apscheduler.triggers.interval import IntervalTrigger
 from typing import List, Literal
 from app.services.ai_service import classify_scheduled_event
 from app.services.ai_service import classify_deadline
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -97,6 +100,17 @@ app = FastAPI(
 )
 
 
+# Access key: required for /api when MAILPILOT_API_KEY is set
+@app.middleware("http")
+async def require_api_key(request: Request, call_next):
+    key = os.getenv("MAILPILOT_API_KEY")
+    if key and request.method != "OPTIONS" and request.url.path.startswith("/api"):
+        given = request.headers.get("x-api-key", "")
+        if not secrets.compare_digest(given.encode(), key.encode()):
+            return JSONResponse({"detail": "Invalid access key"}, status_code=401)
+    return await call_next(request)
+
+
 # CORS configuration
 app.add_middleware(
     CORSMiddleware,
@@ -164,7 +178,9 @@ def create_email(
 # GET ALL EMAILS
 @app.get("/api/emails", response_model=List[EmailResponse])
 def get_emails(db: Session = Depends(get_db)):
-    emails = db.query(Email).all()
+    emails = db.query(Email).filter(
+        Email.trashed.isnot(True), Email.deleted.isnot(True)
+    ).all()
 
     for email in emails:
         upcoming_events = []
@@ -395,13 +411,6 @@ def generate_reply(
         .filter(Email.id == request.email_id)
         .first()
     )
-    print("\n--- REPLY REQUEST DEBUG ---")
-    print("Requested Email ID:", request.email_id)
-    print("Database Email ID:", email.id if email else None)
-    print("Database Subject:", email.subject if email else None)
-    print("Database Category:", email.category if email else None)
-    print("Database Summary:", email.summary if email else None)
-    print("--------------------------\n")
 
     if not email:
         raise HTTPException(
@@ -542,7 +551,8 @@ def send_email_endpoint(
         result = send_email(
             to=str(request.recipient),
             subject=request.subject.strip(),
-            body=request.body.strip()
+            body=request.body.strip(),
+            reply_to_id=original_email.id
         )
 
         attempt.status = "sent"

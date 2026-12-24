@@ -326,22 +326,40 @@ def get_gmail_history(start_history_id):
         "history_id": latest_history_id
     }
 
-def send_email(to, subject, body):
+def send_email(to, subject, body, reply_to_id=None):
     service = get_gmail_service()
 
     message = EmailMessage()
     message["To"] = to
-    message["Subject"] = subject
     message.set_content(body)
+    payload = {}
 
-    encoded_message = base64.urlsafe_b64encode(
-        message.as_bytes()
-    ).decode()
+    if reply_to_id:
+        try:
+            original = service.users().messages().get(
+                userId="me", id=reply_to_id, format="metadata",
+                metadataHeaders=["Message-ID", "References", "Subject"]
+            ).execute()
+        except Exception as error:
+            if getattr(getattr(error, "resp", None), "status", None) != 404:
+                raise
+        else:
+            headers = {h["name"].lower(): h["value"]
+                       for h in original.get("payload", {}).get("headers", [])}
+            message_id = headers.get("message-id")
+            first = headers.get("subject", "")
+            same = subject.lower().removeprefix("re:").strip()
+            # Gmail only threads a reply whose subject still matches.
+            if message_id and same == first.lower().removeprefix("re:").strip():
+                message["In-Reply-To"] = message_id
+                message["References"] = (
+                    headers.get("references", "") + " " + message_id).strip()
+                payload["threadId"] = original["threadId"]
 
-    result = service.users().messages().send(
-        userId="me",
-        body={"raw": encoded_message}
-    ).execute()
+    message["Subject"] = subject
+    payload["raw"] = base64.urlsafe_b64encode(message.as_bytes()).decode()
+
+    result = service.users().messages().send(userId="me", body=payload).execute()
 
     return {
         "message_id": result.get("id"),
