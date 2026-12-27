@@ -1,4 +1,3 @@
-
 from app.database import SessionLocal
 from app.models import Email, Task
 from app.services.ai_service import extract_historical_dates

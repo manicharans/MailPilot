@@ -144,6 +144,7 @@ def is_deadline_context(context: str) -> bool:
 
 def is_event_context(context: str) -> bool:
     patterns = [
+        r"\bdate\s*(?:and|&)\s*time\b",
         r"\bassessment\b",
         r"\binterview\b",
         r"\bmeeting\b",

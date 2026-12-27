@@ -56,3 +56,13 @@ def test_need_to_is_a_deadline():
         "You need to give your project review 1 today by 11:30 AM in my cabin",
         datetime(2020, 12, 1, 9, 0))
     assert deadlines == ["01 Dec 2020 11:30 AM"]
+
+
+def test_interview_invitation_is_an_event():
+    body = ("You have been invited for an Online interview.\n\nDate and Time: "
+            "*28/12/2026* at *10:30:00*. (Timings are as per GMT+05:30)")
+    deadlines, events = ai_service.extract_dates_and_events(
+        body, datetime(2026, 12, 26, 18, 28))
+    assert (deadlines, events) == ([], ["28 Dec 2026 10:30 AM"])
+    now = datetime(2026, 12, 28, 9, 0)
+    assert classify_date_text(events[0], now) == "upcoming"

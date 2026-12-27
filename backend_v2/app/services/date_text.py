@@ -26,6 +26,19 @@ def normalize_dates(body: str) -> str:
         (r"\b(" + DAY + r")\s+(?:by|before)\s+(?=" + time + r")", r"by \1 at "),
         (r"\b(" + time + r")\s+(today|tomorrow)\b", r"\2 at \1"),
     ]
+    def clock(match):
+        hour, minute = int(match.group(2)), match.group(3)
+        return (f"{match.group(1)} at {hour % 12 or 12}:{minute} "
+                f"{'PM' if hour >= 12 else 'AM'}")
+
+    # Bold markers in plain-text mail, then "28/12/2026 at 14:30:00".
+    body = re.sub(r"\*+", "", body)
+    body = re.sub(
+        r"\b(\d{1,2}[/-]\d{1,2}[/-]\d{4}|\d{1,2}\s+" + MONTH + r"\s+\d{4})"
+        r"\s*(?:at|,)?\s+([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?"
+        r"(?!\d|:|\s*[AP]\.?M|\s*(?:to|till|until|-)\s)",
+        clock, body, flags=re.IGNORECASE)
+
     for pattern, replacement in rules:
         body = re.sub(pattern, replacement, body, flags=re.IGNORECASE)
     return body
