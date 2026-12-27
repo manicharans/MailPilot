@@ -6,6 +6,7 @@ import dateparser
 from types import SimpleNamespace
 from app.services.date_text import normalize_dates
 from app.services.promotions import is_promotional
+from app.services.priority import is_high_priority
 from app.services.date_status import classify_date_text, email_sent_at
 from email.utils import parseaddr
 
@@ -1384,6 +1385,9 @@ GENERAL RULES:
             for historical_date in historical_dates
         )
     ]
+
+    if is_high_priority(sender, subject, body, analysis["category"]):
+        analysis["priority"] = "High"
 
     return analysis
 
