@@ -1,3 +1,4 @@
+import re
 """Tasks with their company, due dates and tab."""
 from app.models import Email, Task
 from app.services.date_status import classify_date_text
@@ -5,9 +6,27 @@ from app.services.date_status import classify_date_text
 PLACEHOLDERS = ("not explicitly", "not mentioned", "not specified", "unknown", "n/a", "none")
 
 
+SAME_COMPANY = {
+    "techmahindra": "Tech Mahindra",
+    "technorise": "Tech Mahindra",
+    "vit": "VIT",
+    "vitsoftskillassessments": "VIT",
+}
+
+
 def company_name(name):
     name = (name or "").strip()
-    return "" if name.lower().startswith(PLACEHOLDERS) else name
+    if name.lower().startswith(PLACEHOLDERS):
+        return ""
+    # Ignore spaces, dashes and capitals when matching.
+    key = "".join(ch for ch in name.lower() if ch.isalnum())
+    return SAME_COMPANY.get(key, name)
+
+def group_name(task, email):
+    # "... for Valeo Placement Drive" -> "Valeo"
+    match = re.search(r"\bfor\s+(.+?)\s+Placement Drive",
+                      email.subject or "", re.IGNORECASE)
+    return company_name(match.group(1) if match else task.organization)
 
 def task_tab(task: Task, email: Email) -> str:
     if task.status == "archived" or email.archived:
@@ -35,7 +54,7 @@ def build_task_board(db):
             "title": task.title,
             "status": task.status,
             "tab": task_tab(task, email),
-            "organization": company_name(task.organization),
+            "organization": group_name(task, email),
             "opportunity": task.opportunity or "",
             "subject": email.subject or "",
             "dates": (email.deadlines or []) + (email.scheduled_events or []),

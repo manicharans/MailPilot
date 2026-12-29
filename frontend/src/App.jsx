@@ -72,6 +72,7 @@ function App() {
 
   const [searchTerm, setSearchTerm] = useState('')
   const [priorityFilter, setPriorityFilter] = useState('All')
+  const [categoryFilter, setCategoryFilter] = useState('All')
 
   const [actionError, setActionError] = useState('')
   const [updatingEmailId, setUpdatingEmailId] = useState(null)
@@ -267,7 +268,13 @@ function App() {
   'Historical Dates',
   'Completed',
   'Archived',
-  'Tasks'
+  'Tasks',
+  'Placement',
+  'Opportunities',
+  'AI & Apps',
+  'Work',
+  'Personal',
+  'Promotion'
 ]
 
   // Sidebar filtering
@@ -305,6 +312,14 @@ function App() {
       case 'Completed':
         return !email.archived && email.completed
 
+      case 'Placement':
+      case 'Opportunities':
+      case 'AI & Apps':
+      case 'Work':
+      case 'Personal':
+      case 'Promotion':
+        return !email.archived && email.category === activeTab
+
       case 'Archived':
         return email.archived
 
@@ -314,7 +329,11 @@ function App() {
   })
 
   // Search and priority filtering
+  // Built from the emails themselves, so new categories appear on their own.
+  const categories = [...new Set(emailData.map(e => e.category).filter(Boolean))].sort()
+
   const filteredEmails = sidebarFilteredEmails
+  .filter(email => categoryFilter === 'All' || email.category === categoryFilter)
   .map(email => {
     const term = searchTerm.trim().toLowerCase()
 
@@ -647,6 +666,7 @@ if (!confirmed) return
   const resetFilters = () => {
     setSearchTerm('')
     setPriorityFilter('All')
+    setCategoryFilter('All')
   }
 
   return (
@@ -774,6 +794,18 @@ if (!confirmed) return
                   <option value="High">High Priority</option>
                   <option value="Medium">Medium Priority</option>
                   <option value="Low">Low Priority</option>
+                </select>
+
+                <select
+                  className="priority-filter"
+                  aria-label="Category"
+                  value={categoryFilter}
+                  onChange={e => setCategoryFilter(e.target.value)}
+                >
+                  <option value="All">All Categories</option>
+                  {categories.map(name => (
+                    <option key={name} value={name}>{name}</option>
+                  ))}
                 </select>
 
                 <button
