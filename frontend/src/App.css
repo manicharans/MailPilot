@@ -1255,3 +1255,11 @@ header p,
 .email-nav button { padding: 8px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--primary); font-family: inherit; font-weight: 600; cursor: pointer; }
 .email-nav button:disabled { opacity: 0.4; cursor: default; }
 .email-nav span { color: var(--muted); font-size: 13px; }
+
+header, .section-heading { text-align: left; }
+header h1 { margin: 0; }
+.sidebar h2 { color: #fff; }
+.profile-menu { position: relative; }
+.profile { cursor: pointer; }
+.profile-card { position: absolute; top: calc(100% + 10px); right: 0; z-index: 20; display: flex; flex-direction: column; gap: 4px; width: max-content; max-width: 80vw; padding: 14px 18px; text-align: left; overflow-wrap: anywhere; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+.profile-card span { color: var(--muted); font-size: 13px; }

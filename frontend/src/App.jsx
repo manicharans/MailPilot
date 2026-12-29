@@ -72,6 +72,7 @@ function App() {
 
   const [searchTerm, setSearchTerm] = useState('')
   const [priorityFilter, setPriorityFilter] = useState('All')
+  const [showProfile, setShowProfile] = useState(false)
   const [categoryFilter, setCategoryFilter] = useState('All')
 
   const [actionError, setActionError] = useState('')
@@ -722,9 +723,22 @@ if (!confirmed) return
                 </p>
               </div>
 
-              <button className="profile">
-                MC
-              </button>
+              <div className="profile-menu">
+                <button
+                  className="profile"
+                  aria-label="Your profile"
+                  aria-expanded={showProfile}
+                  onClick={() => setShowProfile(open => !open)}
+                >
+                  MC
+                </button>
+                {showProfile && (
+                  <div className="profile-card">
+                    <strong>{import.meta.env.VITE_USER_NAME || 'Name not set'}</strong>
+                    <span>{import.meta.env.VITE_USER_EMAIL || 'Email not set'}</span>
+                  </div>
+                )}
+              </div>
 
             </header>
 
