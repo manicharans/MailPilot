@@ -269,13 +269,7 @@ function App() {
   'Historical Dates',
   'Completed',
   'Archived',
-  'Tasks',
-  'Placement',
-  'Opportunities',
-  'AI & Apps',
-  'Work',
-  'Personal',
-  'Promotion'
+  'Tasks'
 ]
 
   // Sidebar filtering
